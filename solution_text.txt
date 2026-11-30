@@ -1,0 +1,78 @@
+Solution — Deal Records and Receivable Plans After Contract Confirmation
+
+Public repo (anonymously retrievable, contains every file named below):
+https://github.com/Michaelyi07/deal-receivable-plans
+Commit: @HEAD7@ (pushed 2026-11-30; full SHA @HEAD@).
+
+## Deliverables (all in the public repo, git ls-files verified)
+
+- src/consumer.py — consume_event(): doc.contract.confirmed consumer. New/renewal/supplement routing, verbatim amounts, idempotency claim, adjustment rule.
+- src/planner.py — build_plan_rows(): one receivable_plan per payment node (seq, name, amount_fen, due_date or trigger_text, status=planned); amount-absent node -> status=amount_pending, amount_fen NULL, one finance todo; percentage-only node -> amount empty, no conversion, no todo.
+- src/crm_stub.py — S2-CRM deal-API stub with injectable failure (swap point in README).
+- src/retry.py — independent retry state machine: 1/5/30/30 minute gaps, 5 attempts, dead-letter with task-list status 写入失败; frozen-clock friendly.
+- src/models.py — Deal, ReceivablePlan, FinanceTodo, IdempotencyClaim, RetryState with unified business columns (id UUID, org_id, site_id, created_at, created_by, updated_at, deleted_at soft delete); integer fen amounts.
+- migrations/versions/0001_deal_receivable.py — Alembic migration for all five tables with unique indexes on the idempotency key and the (event_id, consumer_group) retry key.
+- tests/fixtures_snapshots.json — four fictional snapshot fixtures: new / renewal / supplement (with and without a stated changed amount) / missing-amount (including a percentage-only node).
+- tests/test_deal_receivable.py — 11 tests (4 acceptance criteria + verbatim schema / mismatch flag / retry / independence guards); tests/conftest.py, tests/constants.py.
+- verify_gates.py — per-criterion gate runner. requirements.txt, pytest.ini, alembic.ini, migrations/env.py.
+- README.md — run/test instructions, stub swap points, implemented rules. VERIFICATION.md — real commands and raw outputs.
+
+## Acceptance criteria — verbatim criterion -> implementation + test + real result
+
+1. "4 类夹具生成的交易与应收计划条数、金额与期望一致（pytest 通过）"
+   The new-deal fixture asserts every deal field equals the snapshot's verbatim fen values (1280000 inclusive / 1207547 exclusive / 600 bps) and 3 receivable_plan rows with seq 1..3 and amounts 384000 / 512000 / 384000, status planned. Renewal and supplement fixtures assert previous_deal_id and the adjustment deal at the verbatim stated 50000 fen. Tests: test_t1, test_t5, test_t6. Result: PASSED (verify_gates.py AC1: 3 passed).
+
+2. "金额缺失节点以 amount_pending 写入并生成待办（测试断言）"
+   Node 2 of the missing-amount fixture has no amount: the persisted plan row has status=amount_pending and amount_fen NULL, and a finance_todo row exists for it (queried from the DB; the percentage-only node also raises one todo with a ratio reason). Test: test_t2_missing_amount_node_pending_and_todo. Result: PASSED (AC2: 1 passed).
+
+3. "代码中不存在由比例推算金额的逻辑（审阅说明 + 测试：只有比例的节点金额保持为空）"
+   Percentage-only node 3 keeps amount_fen NULL (not 384000, i.e. not 30% of the total). A source-level guard rejects ratio-times-amount expressions across src/*.py. Tests: test_t3_percentage_only_node_stays_empty_no_computation, test_t3b_no_ratio_computation_in_source. Result: PASSED (AC3: 2 passed).
+
+4. "重复消费同一事件不产生重复交易"
+   The same event consumed three times yields exactly one deal, three plan rows, two todos and one idempotency claim; unique index on (contract_id, snapshot_id) plus ON CONFLICT DO NOTHING. Test: test_t7_idempotent_replay_no_duplicate. Result: PASSED (AC4: 1 passed).
+
+Additional guards: acknowledged sum mismatch is written through and not corrected (test_t4, PASSED); retry gaps +1/+5/+30/+30 with 5th dead-letter and an independent DOC-026 consumer state (test_t8, PASSED); success on second attempt (test_t8b, PASSED); every order-named field exists in the migrated PostgreSQL tables (test_t0, PASSED).
+
+## Verification record (real commands, raw outputs)
+
+Environment: win32; Python 3.13.14; SQLAlchemy 2.1.9; Alembic 1.20.1; psycopg2 2.9.13; pytest 9.2.0; PostgreSQL 16.9 (DB selected by KB_DATABASE_URL env var).
+
+```
+$ python -m pytest -v --tb=no
+collected 11 items
+tests/test_deal_receivable.py::test_t0_schema_verbatim_fields PASSED     [  9%]
+tests/test_deal_receivable.py::test_t1_new_deal_verbatim_amounts_and_plans PASSED [ 18%]
+tests/test_deal_receivable.py::test_t2_missing_amount_node_pending_and_todo PASSED [ 27%]
+tests/test_deal_receivable.py::test_t3_percentage_only_node_stays_empty_no_computation PASSED [ 36%]
+tests/test_deal_receivable.py::test_t3b_no_ratio_computation_in_source PASSED [ 45%]
+tests/test_deal_receivable.py::test_t4_acknowledged_sum_mismatch PASSED  [ 54%]
+tests/test_deal_receivable.py::test_t5_renewal_previous_deal_id PASSED   [ 63%]
+tests/test_deal_receivable.py::test_t6_supplement_adjustment_only_when_stated PASSED [ 72%]
+tests/test_deal_receivable.py::test_t7_idempotent_replay_no_duplicate PASSED [ 81%]
+tests/test_deal_receivable.py::test_t8_retry_backoff_dead_letter_and_independence PASSED [ 90%]
+tests/test_deal_receivable.py::test_t8b_retry_success_on_second_attempt PASSED [100%]
+============================= 11 passed in 13.44s =============================
+
+$ python verify_gates.py
+[PASS] AC1 4 fixture classes: counts + verbatim amounts
+[PASS] AC2 amount-absent node -> amount_pending + todo
+[PASS] AC3 no ratio computation; percentage-only stays empty
+[PASS] AC4 replay produces no duplicate deal/plan/todo
+[PASS] Extra acknowledged sum mismatch flagged not corrected
+[PASS] Extra retry +1/+5/+30/+30 dead-letter + DOC-026 independence
+[PASS] Extra success on second attempt
+[PASS] Schema verbatim fields
+ALL GATES: PASS
+
+$ psql "$KB_PSQL_DSN" -c "SELECT version_num FROM alembic_version;"
+     version_num
+----------------------
+ 0001_deal_receivable
+(1 row)
+```
+
+Full raw log and environment details are in VERIFICATION.md in the repository.
+
+## Scope and boundaries
+
+One-time flat scope as bid. Exclusions: the real S2-CRM deal API internals (stub), the separate membership consumer (independent order), the finance-todo UI, and the mismatch-acknowledging review page. One revision covering mapping rules, idempotency key and retry policy. Fictional test data only; no client name; amounts verbatim integer fen with no inference; config from environment variables only; no overseas-data SDK.

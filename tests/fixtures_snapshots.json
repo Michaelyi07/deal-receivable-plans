@@ -1,0 +1,120 @@
+{
+  "new": {
+    "event_id": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+    "contract_id": "10000000-0000-4000-8000-000000000001",
+    "snapshot_id": "20000000-0000-4000-8000-000000000001",
+    "org_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "site_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    "created_by": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+    "contract_kind": "new",
+    "snapshot": {
+      "member_enterprise": "Fictional Member Co A",
+      "contract_no": "CT-2026-0001",
+      "amount_incl_tax_fen": 1280000,
+      "amount_excl_tax_fen": 1207547,
+      "tax_rate_bps": 600,
+      "signing_date": "2026-01-15",
+      "service_term": "12 months",
+      "sum_mismatch_acknowledged": false,
+      "payment_nodes": [
+        {"seq": 1, "name": "deposit", "amount_fen": 384000, "due_date": "2026-01-20"},
+        {"seq": 2, "name": "milestone", "amount_fen": 512000, "trigger_text": "on delivery acceptance"},
+        {"seq": 3, "name": "final", "amount_fen": 384000, "due_date": "2026-12-31"}
+      ]
+    }
+  },
+  "renewal": {
+    "event_id": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+    "contract_id": "10000000-0000-4000-8000-000000000002",
+    "snapshot_id": "20000000-0000-4000-8000-000000000002",
+    "org_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "site_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    "created_by": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+    "contract_kind": "renewal",
+    "previous_deal_id": "30000000-0000-4000-8000-000000000001",
+    "snapshot": {
+      "member_enterprise": "Fictional Member Co A",
+      "contract_no": "CT-2026-RENEW-0001",
+      "amount_incl_tax_fen": 1300000,
+      "amount_excl_tax_fen": 1226415,
+      "tax_rate_bps": 600,
+      "signing_date": "2026-02-01",
+      "service_term": "12 months",
+      "sum_mismatch_acknowledged": false,
+      "payment_nodes": [
+        {"seq": 1, "name": "annual fee", "amount_fen": 1300000, "due_date": "2026-02-10"}
+      ]
+    }
+  },
+  "supplement_with_amount": {
+    "event_id": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+    "contract_id": "10000000-0000-4000-8000-000000000003",
+    "snapshot_id": "20000000-0000-4000-8000-000000000003",
+    "org_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "site_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    "created_by": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+    "contract_kind": "supplement",
+    "snapshot": {
+      "member_enterprise": "Fictional Member Co A",
+      "contract_no": "CT-2026-SUP-0001",
+      "amount_incl_tax_fen": 1280000,
+      "amount_excl_tax_fen": 1207547,
+      "tax_rate_bps": 600,
+      "signing_date": "2026-03-01",
+      "service_term": "12 months",
+      "sum_mismatch_acknowledged": false,
+      "adjustment_amount_fen": 50000,
+      "payment_nodes": [
+        {"seq": 1, "name": "base", "amount_fen": 1280000, "due_date": "2026-03-10"}
+      ]
+    }
+  },
+  "supplement_no_amount": {
+    "event_id": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+    "contract_id": "10000000-0000-4000-8000-000000000004",
+    "snapshot_id": "20000000-0000-4000-8000-000000000004",
+    "org_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "site_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    "created_by": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+    "contract_kind": "supplement",
+    "snapshot": {
+      "member_enterprise": "Fictional Member Co A",
+      "contract_no": "CT-2026-SUP-0002",
+      "amount_incl_tax_fen": 1280000,
+      "amount_excl_tax_fen": 1207547,
+      "tax_rate_bps": 600,
+      "signing_date": "2026-03-02",
+      "service_term": "12 months",
+      "sum_mismatch_acknowledged": false,
+      "payment_nodes": [
+        {"seq": 1, "name": "base", "amount_fen": 1280000, "due_date": "2026-03-10"}
+      ]
+    }
+  },
+  "missing_amount": {
+    "event_id": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+    "contract_id": "10000000-0000-4000-8000-000000000005",
+    "snapshot_id": "20000000-0000-4000-8000-000000000005",
+    "org_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "site_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    "created_by": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+    "contract_kind": "new",
+    "snapshot": {
+      "member_enterprise": "Fictional Member Co B",
+      "contract_no": "CT-2026-0002",
+      "amount_incl_tax_fen": 1280000,
+      "amount_excl_tax_fen": 1207547,
+      "tax_rate_bps": 600,
+      "signing_date": "2026-04-15",
+      "service_term": "12 months",
+      "sum_mismatch_acknowledged": true,
+      "payment_nodes": [
+        {"seq": 1, "name": "deposit", "amount_fen": 300000, "due_date": "2026-04-20"},
+        {"seq": 2, "name": "progress amount absent", "trigger_text": "on milestone approval"},
+        {"seq": 3, "name": "percentage only", "amount_fen": null, "trigger_text": "30 percent on final delivery"}
+      ],
+      "node_sum_fen": 300000,
+      "total_fen": 1280000
+    }
+  }
+}
