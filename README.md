@@ -43,7 +43,7 @@ module, `deal_rules.py`. Both paths import it:
   exercising the real `ON CONFLICT DO NOTHING` unique index and Alembic migration.
 - Offline path: `sqlite_fallback.py:SQLiteDealStore.consume()` imports the SAME
   `deal_rules` and persists via `sqlite3` in memory. A finance todo always points
-  to the real `receivable_plan.id` it belongs to (regression-guarded).
+  to the real id of the receivable plan row it belongs to (regression-guarded).
 
 `sqlite_tests/test_zero_dependency.py` proves no SQLAlchemy/FastAPI/psycopg2 is
 loaded by the fallback and that it runs with SQLAlchemy imports blocked. The
