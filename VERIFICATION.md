@@ -87,11 +87,13 @@ ALL GATES: PASS
 ```
 $ python -m pytest sqlite_tests/ -q
 ...
-4 passed in 1.17s
+6 passed in 1.56s
 ```
 
-`sqlite_fallback.py` reuses the production `is_percentage_only` predicate from
-`src/planner.py` and applies the same verbatim-fen and idempotency rules on an
-in-memory SQLite database with the Python standard library only. The authoritative
+`sqlite_fallback.py` imports the SAME zero-dependency `deal_rules` as production
+and applies the same verbatim-fen and idempotency rules on an in-memory SQLite
+database with the standard library only. `test_zero_dependency.py` confirms no
+SQLAlchemy is loaded and the fallback runs with SQLAlchemy imports blocked;
+finance todos point to real plan rows (regression-guarded). The authoritative
 PG16 suite above still verifies the real ON CONFLICT DO NOTHING index, UUID/Date
 columns and the Alembic migration.

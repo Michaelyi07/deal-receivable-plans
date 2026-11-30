@@ -7,26 +7,13 @@ This module never computes, scales, derives or infers any amount.
 """
 from __future__ import annotations
 
-import re
 from datetime import date
 
 from sqlalchemy.orm import Session
 
+from deal_rules import is_percentage_only, todo_reason  # single source of truth
+
 from .models import FinanceTodo, ReceivablePlan
-
-_PERCENT_RE = re.compile(r"(?i)(percent|\b\d+\s*%|\b\d+\s*percent\b)")
-
-
-def is_percentage_only(node: dict) -> bool:
-    """A node whose amount is absent but which states a ratio in text.
-
-    The snapshot expresses the term as a ratio rather than a fen amount; this
-    order keeps its amount empty and performs no conversion. It is NOT the same
-    as an amount-absent node with no stated basis (which raises a finance todo).
-    """
-    if node.get("amount_fen") is not None:
-        return False
-    return bool(_PERCENT_RE.search(str(node.get("trigger_text") or "")))
 
 
 def build_plan_rows(
@@ -63,15 +50,8 @@ def build_plan_rows(
             )
             session.add(row)
             session.flush()
-            # every amount-absent node (incl. percentage-only) gets one finance
-            # todo: the criterion says amount-absent nodes generate a todo.
-            # The reason text distinguishes a ratio-stated term; no amount is inferred.
-            reason = (
-                f"payment node {seq} amount is stated only as a ratio; "
-                "no fen amount inferred, finance to confirm"
-                if is_percentage_only(node)
-                else f"payment node {seq} amount absent in snapshot; no inference performed"
-            )
+            # every amount-absent node gets one todo; reason from shared rule
+            reason = todo_reason(seq, node)
             session.add(FinanceTodo(
                 id=None,
                 org_id=org_id,

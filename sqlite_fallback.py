@@ -17,7 +17,7 @@ import sqlite3
 import uuid
 from datetime import date
 
-from src.planner import is_percentage_only  # production predicate, reused verbatim
+from deal_rules import plan_status, todo_reason  # shared single source of truth
 
 
 class SQLiteDealStore:
@@ -90,24 +90,19 @@ class SQLiteDealStore:
         for node in nodes:
             stated = node.get("amount_fen")
             due = node.get("due_date")
-            is_pending = stated is None
+            plan_id = str(uuid.uuid4())
             self.conn.execute(
                 "INSERT INTO receivable_plan (id,deal_id,seq,name,amount_fen,due_date,trigger_text,status) "
                 "VALUES (?,?,?,?,?,?,?,?)",
-                (str(uuid.uuid4()), deal_id, node["seq"], node["name"],
+                (plan_id, deal_id, node["seq"], node["name"],
                  int(stated) if stated is not None else None, due, node.get("trigger_text"),
-                 "amount_pending" if is_pending else "planned"),
+                 plan_status(stated)),  # shared rule
             )
-            if is_pending:
-                reason = (
-                    f"payment node {node['seq']} amount is stated only as a ratio; no fen amount inferred"
-                    if is_percentage_only(node)  # production predicate reused
-                    else f"payment node {node['seq']} amount absent; no inference performed"
-                )
+            if stated is None:
                 self.conn.execute(
                     "INSERT INTO finance_todo (id,plan_id,reason,status) VALUES (?,?,?,?)",
-                    (str(uuid.uuid4()), str(uuid.uuid4()), reason, "open"),
-                )
+                    (str(uuid.uuid4()), plan_id, todo_reason(node["seq"], node), "open"),
+                )  # plan_id points to the real plan row (bug fix)
                 todos += 1
 
         adjustment_id = None
