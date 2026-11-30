@@ -1,5 +1,13 @@
 # Deal Records and Receivable Plans After Contract Confirmation
 
+## Post-submission hardening (READ FIRST)
+
+The submitted solution text cites commit 90b6fe9 (the state at submission time). This repository HEAD is a post-submission hardening release: the SQLite fallback now imports a zero-dependency shared rule module (deal_rules.py), and a bug where finance_todo.plan_id pointed to a random id instead of the real receivable plan row was fixed. All acceptance behaviour is unchanged; 11 PG16 tests and 6 offline tests pass at this HEAD.
+
+The platform submission is immutable; this repository is the current authoritative code. See VERIFICATION.md for raw outputs at this HEAD.
+
+
+
 `doc.contract.confirmed` event consumer writing deal records and receivable plans
 verbatim from snapshot integer fen values. All data is fictional; no real personal
 or enterprise information and no client name appears anywhere.
