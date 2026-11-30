@@ -33,6 +33,11 @@ Commit: @HEAD7@ (pushed 2026-11-30; full SHA @HEAD@).
 
 Additional guards: acknowledged sum mismatch is written through and not corrected (test_t4, PASSED); retry gaps +1/+5/+30/+30 with 5th dead-letter and an independent DOC-026 consumer state (test_t8, PASSED); success on second attempt (test_t8b, PASSED); every order-named field exists in the migrated PostgreSQL tables (test_t0, PASSED).
 
+## Implementation facts
+
+- Every money field in deal_record and receivable_plan is copied verbatim from the snapshot's integer fen value. There is no multiplication, division, ratio conversion or tax recomputation anywhere in src/*.py; test_t3b scans all source files for ratio-times-amount expressions and rejects any match. The order clause "金额只取快照中的分整数，不做重新计算" is implemented as a direct int() copy of the stated fen value.
+- Idempotency is enforced by a database unique index uq_claim_contract_snapshot on (contract_id, snapshot_id) plus an INSERT ... ON CONFLICT DO NOTHING statement in src/consumer.py; the pre-read is only a fast path, and the database constraint is the authority. The order clause "幂等键 (contract_id, snapshot_id)" is implemented exactly as shown.
+
 ## Verification record (real commands, raw outputs)
 
 Environment: win32; Python 3.13.14; SQLAlchemy 2.1.9; Alembic 1.20.1; psycopg2 2.9.13; pytest 9.2.0; PostgreSQL 16.9 (DB selected by KB_DATABASE_URL env var).
