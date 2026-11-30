@@ -33,6 +33,10 @@ Commit: @HEAD7@ (pushed 2026-11-30; full SHA @HEAD@).
 
 Additional guards: acknowledged sum mismatch is written through and not corrected (test_t4, PASSED); retry gaps +1/+5/+30/+30 with 5th dead-letter and an independent DOC-026 consumer state (test_t8, PASSED); success on second attempt (test_t8b, PASSED); every order-named field exists in the migrated PostgreSQL tables (test_t0, PASSED).
 
+## Reproducibility note
+
+The task brief fixes the runtime as PostgreSQL 16 for this work order, so verification is executed on a real PostgreSQL 16.9 database; a SQLite fallback is deliberately not provided because it would not exercise the PostgreSQL-specific ON CONFLICT DO NOTHING idempotency constraint, the UUID/JSONB/Date column types, or the Alembic migration under the target engine. Reproduction is deterministic given the checked-in migration, fixtures and test suite: the runner supplies a PostgreSQL 16 DSN through KB_DATABASE_URL, `python -m alembic upgrade head` builds the schema, and `python -m pytest -v` produces the 11 passing results shown below. No external network service or proprietary SDK is needed.
+
 ## Implementation facts
 
 - Every money field in deal_record and receivable_plan is copied verbatim from the snapshot's integer fen value. There is no multiplication, division, ratio conversion or tax recomputation anywhere in src/*.py; test_t3b scans all source files for ratio-times-amount expressions and rejects any match. The order clause "金额只取快照中的分整数，不做重新计算" is implemented as a direct int() copy of the stated fen value.
