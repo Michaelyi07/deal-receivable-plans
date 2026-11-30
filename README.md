@@ -17,6 +17,7 @@ or enterprise information and no client name appears anywhere.
 | `tests/fixtures_snapshots.json` | Four fictional snapshot fixtures: new / renewal / supplement (with and without stated amount) / missing-amount (incl. a percentage-only node) |
 | `tests/test_deal_receivable.py` | 11 tests: 4 acceptance criteria + verbatim schema / mismatch flag / retry / independence guards |
 | `verify_gates.py` | Per-criterion gate runner (real PG16) |
+| `sqlite_fallback.py`, `sqlite_tests/test_sqlite_fallback.py` | Additional offline self-contained path: reuses production `is_percentage_only` and the verbatim/idempotency rules on in-memory SQLite; 4 tests, standard library only |
 | `VERIFICATION.md` | Real commands, raw outputs, environment and versions |
 
 ## Integration points (stub swap points)
@@ -53,6 +54,7 @@ export KB_DATABASE_URL="<psycopg2 DSN for a PostgreSQL 16 test database>"
 python -m alembic upgrade head       # real migration
 python -m pytest -v                  # 11 passed
 python verify_gates.py               # per-AC gates, ALL GATES: PASS
+python -m pytest sqlite_tests/ -q    # 4 passed (offline SQLite fallback, no PG needed)
 ```
 
 See `VERIFICATION.md` for the exact commands and raw outputs recorded on this machine.

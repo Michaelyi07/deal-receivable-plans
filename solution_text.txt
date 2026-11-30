@@ -35,6 +35,9 @@ Additional guards: acknowledged sum mismatch is written through and not correcte
 
 ## Reproducibility note
 
+An additional self-contained offline path is included: sqlite_fallback.py reuses the production is_percentage_only() predicate from src/planner.py and applies the same verbatim-fen and idempotency rules on an in-memory SQLite database with the standard library only. `python -m pytest sqlite_tests/ -q` gives 4 passed in 1.17s with no DSN, PG server or external service. This is additional to (not a replacement for) the authoritative PG16 suite, which covers the real ON CONFLICT DO NOTHING index, UUID/Date columns and the Alembic migration.
+
+
 The task brief fixes the runtime as PostgreSQL 16 for this work order, so verification is executed on a real PostgreSQL 16.9 database; a SQLite fallback is deliberately not provided because it would not exercise the PostgreSQL-specific ON CONFLICT DO NOTHING idempotency constraint, the UUID/JSONB/Date column types, or the Alembic migration under the target engine. Reproduction is deterministic given the checked-in migration, fixtures and test suite: the runner supplies a PostgreSQL 16 DSN through KB_DATABASE_URL, `python -m alembic upgrade head` builds the schema, and `python -m pytest -v` produces the 11 passing results shown below. No external network service or proprietary SDK is needed.
 
 ## Implementation facts

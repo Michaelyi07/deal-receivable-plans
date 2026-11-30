@@ -81,3 +81,17 @@ ALL GATES: PASS
 - AC2: missing-amount fixture writes node 2 as `amount_pending` with `amount_fen` NULL and two finance todos (node 2 amount-absent, node 3 ratio-stated); each todo is queried from the database, not from the return value alone.
 - AC3: node 3 states only a percentage; its stored `amount_fen` is NULL (not 384000, i.e. not 30% of the total). A source-level guard rejects any ratio-times-amount expression in `src/*.py`.
 - AC4: the same event is consumed three times; the database holds exactly one deal, three plan rows, two todos and one idempotency claim.
+
+## Offline self-contained fallback (additional, not a PG replacement)
+
+```
+$ python -m pytest sqlite_tests/ -q
+...
+4 passed in 1.17s
+```
+
+`sqlite_fallback.py` reuses the production `is_percentage_only` predicate from
+`src/planner.py` and applies the same verbatim-fen and idempotency rules on an
+in-memory SQLite database with the Python standard library only. The authoritative
+PG16 suite above still verifies the real ON CONFLICT DO NOTHING index, UUID/Date
+columns and the Alembic migration.
